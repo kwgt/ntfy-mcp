@@ -1,4 +1,4 @@
-# ntfy-mcp 0.1.0
+# ntfy-mcp 0.2.0
 
 AIエージェントからユーザーへ、[ntfy](https://ntfy.sh/)を使って進捗・完了・
 判断依頼・障害を通知するRust製MCPサーバです。トランスポートはSTDIOです。
@@ -41,11 +41,11 @@ cargo build --release --locked
 
 ## 対応と確認範囲
 
-0.1.0はLinuxとWindowsを考慮した設計で、Codex CLIとClaude Code向けの
+0.2.0はLinuxとWindowsを考慮した設計で、Codex CLIとClaude Code向けの
 設定手順を提供します。Windows native、Claude Code、iOS、セルフホスト全般、
 全バージョンの互換性を保証するものではありません。
 
-Linux / Rust 1.92.0でビルドと通常60件の試験成功を確認しています。
+0.1.0ではLinux / Rust 1.92.0でビルドと通常60件の試験成功を確認しました。
 実サービス試験1件は通常実行ではignoredです。
 
 2026-10-19、本体0.1.0をLinux 6.12.62+rpt-rpi-2712で使用し、Codex CLI

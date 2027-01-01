@@ -41,13 +41,13 @@ PathBufで扱い、パスを診断へ転記しない。
 
 ## 3. 既定の配置
 
-`directories::ProjectDirs::from("", "", "ntfy-mcp").config_dir()`
-配下のconfig.tomlを使い、独自の環境変数連結で再実装しない。
+`directories::BaseDirs::new()`で取得した`config_local_dir()`配下の
+`ntfy-mcp/config.toml`を使い、独自の環境変数連結で再実装しない。
 
 | OS | 既定パス |
 | --- | --- |
 | Linux | 絶対パスXDG_CONFIG_HOME配下ntfy-mcp/config.toml。それ以外はHOME配下.config/ntfy-mcp/config.toml |
-| Windows | RoamingAppData Known Folder配下ntfy-mcp/config/config.toml。通常は%APPDATA%配下 |
+| Windows | LocalAppData Known Folder配下の`ntfy-mcp\config.toml`。通常は`%LOCALAPPDATA%\ntfy-mcp\config.toml` |
 | 共通 | --config PATH指定時はその一つだけ |
 
 既定場所を取得できず--configもない場合はconfig_path_unavailableとして失敗する。
@@ -137,8 +137,8 @@ Windowsの新規ファイル・ディレクトリは親のDACLを継承するた
 保護したユーザー用ディレクトリで使用する。
 既存の親ディレクトリの権限を本体が変更することはない。
 
-Windows既定配置はRoaming配下。同期を避けたい場合は--config/--auth-fileで
-ローカルの保護場所を選ぶ。--save-configは認証ファイルの内容を設定へ展開して保存するので、
+--config/--auth-fileで別の場所を選ぶ場合も、アクセスを制限した場所を使う。
+--save-configは認証ファイルの内容を設定へ展開して保存するので、
 保存先も同じ水準で保護する。環境変数も専用の秘密保管庫とは扱わない。
 不要なコピー・通常ログ・設定一覧への露出を避ける。
 
@@ -442,7 +442,7 @@ Schemaだけでは保証せず、本文の実行時規則を適用する。
 
 - [OpenAPI 3.1.2 Schema Object](https://spec.openapis.org/oas/v3.1.2.html#schema-object)
 - [tomlクレート](https://docs.rs/toml/1.1.8%2Bspec-1.1.0/toml/)
-- [directories ProjectDirs](https://docs.rs/directories/6.0.0/directories/struct.ProjectDirs.html)
+- [directories BaseDirs](https://docs.rs/directories/6.0.0/directories/struct.BaseDirs.html#method.config_local_dir)
 - [Microsoft icacls](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls)
 - [Rust rename](https://doc.rust-lang.org/std/fs/fn.rename.html)
 

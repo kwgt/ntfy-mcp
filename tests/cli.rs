@@ -113,6 +113,42 @@ fn displays_and_invalid_input_are_safe() {
 }
 
 ///
+/// Linuxの既定位置で設定を保存・再読込できることを確認する。
+/// # 戻り値
+/// なし。
+/// # 注記
+/// 隔離したXDG環境で保存して読み直す。資格情報なしの終了3は設定読込の成立を示す。
+///
+#[cfg(target_os = "linux")]
+#[test]
+fn saves_and_loads_config_at_default_xdg_path() {
+    /*
+     * 親プロセスの設定を引き継がない実行環境を用意する。
+     */
+    let dir = Directory::new();
+    let xdg = dir.0.join("xdg");
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_ntfy-mcp"))
+            .env_clear().current_dir(&dir.0)
+            .env("HOME", &dir.0).env("XDG_CONFIG_HOME", &xdg)
+            .args(args).output().unwrap()
+    };
+
+    /*
+     * 既定位置に設定を保存し、資格情報なしで読み直す。
+     */
+    let output = run(&["--save-config", "--topic", "fixture"]);
+    assert!(output.status.success());
+    assert!(xdg.join("ntfy-mcp").join("config.toml").is_file());
+
+    let output = run(&["--check-auth"]);
+    assert_eq!(output.status.code(), Some(3));
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout)
+        .unwrap();
+    assert_eq!(value["credentials"], "not_configured");
+}
+
+///
 /// 保存・none確認・初期化前EOFを同じ実バイナリで確認する。
 /// # 戻り値
 /// なし。

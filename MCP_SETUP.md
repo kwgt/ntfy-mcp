@@ -1,4 +1,4 @@
-# ntfy-mcp 0.1.0 の導入とMCP設定
+# ntfy-mcp 0.2.0 の導入とMCP設定
 
 本体はSTDIOのMCPサーバです。ntfyへのREST通信だけにHTTPSとBasic/Bearerを
 使います。MCP登録にHTTP URL、OAuth、MCP用Bearer設定を転用しません。
@@ -14,7 +14,7 @@ cargo build --release --locked
 ./target/release/ntfy-mcp --help
 ```
 
-表示版は`0.1.0`です。Linuxの実行体は`target/release/ntfy-mcp`、
+表示版は`0.2.0`です。Linuxの実行体は`target/release/ntfy-mcp`、
 Windowsでは`target\release\ntfy-mcp.exe`です。以降の例の
 `/absolute/path/ntfy-mcp`と`/absolute/private/config.toml`を、実際の絶対パスへ
 置き換えてください。空白を含むパスはシェルで引用し、設定内では独立した文字列に
@@ -46,8 +46,8 @@ URL/topicは自動trimしません。base pathを保持してtopicを1セグメ�
 
 - Linux: 絶対パスの`XDG_CONFIG_HOME`があればその配下の
   `ntfy-mcp/config.toml`。それ以外は`$HOME/.config/ntfy-mcp/config.toml`。
-- Windows: LocalAppData Known Folder配下の`ntfy-mcp/config/config.toml`。
-  通常は`%LOCALAPPDATA%`配下です。
+- Windows: LocalAppData Known Folder配下の`ntfy-mcp\config.toml`。
+  通常は`%LOCALAPPDATA%\ntfy-mcp\config.toml`で、Windowsのローミング対象外です。
 
 明示した`--config`だけを読み、既定ファイルとはマージしません。明示ファイルの
 不存在・読込不良は失敗です。既定ファイルの不存在だけは他の設定で補えます。
@@ -107,8 +107,8 @@ Linuxでは秘密を含むファイルを実行ユーザー所有の0600、親�
 POSIX ACLやsymlink先の権限も確認してください。WindowsではNTFS DACLを
 実行ユーザーと必要な管理主体に限定し、Users/Everyoneへの広い権限と継承を
 確認します。read-only属性は代用になりません。本体は既存所有者・ACL/DACLを
-包括的に検査・修復しません。Windowsの既定場所はRoaming配下なので、同期を
-避ける場合は`--config`/`--auth-file`でローカルの保護場所を選んでください。
+包括的に検査・修復しません。`--config`/`--auth-file`で別の場所を選ぶ場合も、
+同じ水準で保護してください。
 
 ## 4. 単発の保存と認証確認
 
@@ -233,6 +233,11 @@ MCP接続後の実通知は、利用者が意図して依頼するときに行�
   cleanup失敗は1です。SDK待機1秒とruntime待機1秒で有限終了します。
 - 更新はクライアント側で停止後、入手済み新ソースを`--locked`で再ビルドし、
   絶対パスと`--version`を確認して再起動します。設定の自動移行はありません。
+- 0.1.1で既定位置に保存した`ntfy-mcp`が通常ファイルの場合、そのファイルを
+  `--config`で指定して引き続き使えます。0.2.0の既定位置を使う場合は、
+  旧ファイルをアクセス制限した場所へ退避し、元の位置にディレクトリを作って
+  退避したファイルをその中の`config.toml`へ移します。作業中も退避先・移動先の
+  アクセス権を保護し、資格情報を含むコピーの管理に注意してください。
 - 登録解除は選んだscopeで行います。Codexは`codex mcp remove ntfy-notify`、
   Claudeは`claude mcp remove --scope local ntfy-notify`です。手動project登録は
   対応する項目だけを削除し、他サーバ設定を残します。

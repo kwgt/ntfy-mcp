@@ -312,7 +312,8 @@ pub(super) fn environment() -> Environment {
 pub(super) fn default_path() -> Option<PathBuf> {
     BaseDirs::new()
         .map(|dir| {
-            dir.config_local_dir().join(env!("CARGO_PKG_NAME")).to_path_buf()
+            dir.config_local_dir().join(env!("CARGO_PKG_NAME"))
+                .join("config.toml")
         })
 }
 
